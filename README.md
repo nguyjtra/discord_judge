@@ -1,12 +1,12 @@
-# Discode and Ticket
+# Sandbox & Support Ticketing System 
 
-I built this project so users can write and test Python code directly on Discord without needing a PC or Mac. When a user submits code on Discord, my FastAPI server runs it inside an isolated Docker container and returns the result right in the chat. If the code crashes or fails a test case, users can ask AI to explain the error. I also built an IT Ticket system with a live countdown timer and Gmail alerts so I can track and fix system or problem issues from an Admin web page.
+I made a project so anyone can practice and test Python right inside Discord, even from their phone. When you drop your code in the chat, my FastAPI server spins up an isolated Docker container to run it safely and replies with the output. Stuck on a bug or failed test? You can just ask the built in AI to explain the error. I also added an IT ticket system with a live timer and Gmail alerts so I can stay on top of bugs from an admin web page.
 
 ![Admin Console Overview](./FE/asset/images/admin_img.png)
 
 ---
 
-## System Workflow & Live Screenshots
+## System Workflow
 
 ![System Workflow](./FE/asset/images/workflow.svg)
 
@@ -30,7 +30,7 @@ Submitting Solution:
 ### 2. AI Error Explanation
 1. Request: User types \*explain [submission_id] after a failed submission.
 2. Slice Error Lines: FastAPI reads the saved error traceback, finds the exact error line number, and extracts only 5 lines of code (2 lines above, the error line, and 2 lines below), cutting code input by 80%–90% on 25–50 line submissions.
-3. AI Response: Gemini explains the cause of the error in English and replies on Discord with how to fix it.
+3. AI Response: Gemini explains the cause of the error and replies on Discord with how to fix it.
 
 ![Runtime Error and AI Explanation on Discord](./FE/asset/images/error+AIsupport.png)
 
@@ -53,7 +53,7 @@ Automated Admin Email Alert:
 
 ---
 
-## Database ERD (Entity-Relationship Diagram)
+## Database ERD 
 
 ![Database ERD](./FE/asset/images/erd.svg)
 
