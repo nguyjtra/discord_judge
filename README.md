@@ -7,12 +7,6 @@ I built this project so anyone can practice and test Python right inside Discord
 - Discord Server: https://discord.gg/Q6NqMCkuqW
 - Admin Web Page: http://136.119.75.186/admin
 
-What to do first (no coding required, just copy and paste in Discord):
-1. Join the Discord server link above and type `*problems` to see the coding questions, or `*problem 1` to read question #1.
-2. Copy and paste `*submit 1 a, b = map(int, input().split()); print(a + b)` to see the bot run Python in Docker and reply `ACCEPTED`.
-3. Copy and paste `*submit 1 print(1 / 0)` to trigger an error, then type `*explain [id]` (using the submission ID the bot gives you) to get a plain-English fix from AI.
-4. Type `*ticket Testing support timer`, click one of the priority buttons, and open http://136.119.75.186/admin to watch the countdown timer live.
-
 ![Admin Console Overview](./FE/asset/images/admin_img.png)
 
 ## How It Works
