@@ -1,130 +1,64 @@
-# Sandbox & Support Ticketing System 
+# Sandbox & Support Ticketing System
 
-I made a project so anyone can practice and test Python right inside Discord, even from their phone. When you drop your code in the chat, my FastAPI server spins up an isolated Docker container to run it safely and replies with the output. Stuck on a bug or failed test? You can just ask the built in AI to explain the error. I also added an IT ticket system with a live timer and Gmail alerts so I can stay on top of bugs from an admin web page.
+I built this project so anyone can practice and test Python right inside Discord, even from a phone. When you send code in chat, my server runs it safely inside an isolated Docker container and replies with the result. If your code fails, you can ask the built-in AI to explain what went wrong, or open an IT support ticket that counts down live on the Admin web page.
+
+## Try It Live (Hosted 24/7 on Google Cloud)
+
+- Discord Server: https://discord.gg/Q6NqMCkuqW
+- Admin Web Page: http://136.119.75.186/admin
+
+What to do first (no coding required, just copy and paste in Discord):
+1. Join the Discord server link above and type `*problems` to see the coding questions, or `*problem 1` to read question #1.
+2. Copy and paste `*submit 1 a, b = map(int, input().split()); print(a + b)` to see the bot run Python in Docker and reply `ACCEPTED`.
+3. Copy and paste `*submit 1 print(1 / 0)` to trigger an error, then type `*explain [id]` (using the submission ID the bot gives you) to get a plain-English fix from AI.
+4. Type `*ticket Testing support timer`, click one of the priority buttons, and open http://136.119.75.186/admin to watch the countdown timer live.
 
 ![Admin Console Overview](./FE/asset/images/admin_img.png)
 
----
-
-## System Workflow
+## How It Works
 
 ![System Workflow](./FE/asset/images/workflow.svg)
 
-### 1. Browse Problems, Submit Code & Docker Judging
-1. Browse Problems: User views all problems with \*problems and checks problem details with \*problem [id].
-2. Submit: User sends Python code on Discord using \*submit [problem_id] [your_code].
-3. Queue: FastAPI saves the submission into MySQL with status Pending and starts a background task.
-4. Sandbox Run: The worker runs the code against each Test Case inside an isolated python:3.12-alpine Docker container (256MB RAM limit, no internet, read-only files, 1.0s - 2.0s timeout).
-5. Result: The status updates to Accepted, Wrong Answer, Runtime Error, or TLE (Time Limit Exceeded) and the bot tags the user on Discord with the result.
-
-Viewing Problem List & Details:
+### 1. Code Runner in Docker
+Submitted Python code is saved to MySQL as `Pending` and checked in the background so the server never freezes. Each test case runs inside a fresh `python:3.12-alpine` Docker container with internet disabled, read-only files, a 256MB memory cap, and a 1-2 second time limit so bad code or infinite loops cannot harm the server. Every container is force-removed right after it finishes.
 
 ![Problem List and Details on Discord](./FE/asset/images/problemShowCase.png)
 
-Submitting Solution:
-
 ![Accepted Submission on Discord](./FE/asset/images/accept.png)
 
----
-
-### 2. AI Error Explanation
-1. Request: User types \*explain [submission_id] after a failed submission.
-2. Slice Error Lines: FastAPI reads the saved error traceback, finds the exact error line number, and extracts only 5 lines of code (2 lines above, the error line, and 2 lines below), cutting code input by 80%–90% on 25–50 line submissions.
-3. AI Response: Gemini explains the cause of the error and replies on Discord with how to fix it.
+### 2. AI Error Helper
+When code crashes, the server finds the error line and grabs just 5 lines of code around it (2 lines above and 2 lines below) instead of sending the whole file, saving 80%-90% of the code sent on 25-50 line answers. Gemini explains the mistake and how to fix it, and the bot trims replies at 1,900 characters so they always fit inside Discord's 2,000-character limit.
 
 ![Runtime Error and AI Explanation on Discord](./FE/asset/images/error+AIsupport.png)
 
----
-
-### 3. IT Ticket, SLA Countdown & Email Alert
-1. Classify: User types \*ticket [description] and clicks one of 2 buttons on Discord:
-   - Priority (System / API): Sets a 15-minute countdown deadline.
-   - Necessary (Problem / Code): Sets a 3-hour countdown deadline.
-2. Email Alert: FastAPI saves the ticket to MySQL and sends an email notification to the Admin via Gmail SMTP (port 465).
-3. Track & Expire: The Admin web page counts down every 1 second. If the timer reaches 00:00:00 before being handled, the status automatically changes to Expired; once fixed, the Admin marks it as Solved.
-
-Discord Ticket Creation:
+### 3. Support Tickets & Live Timer
+Typing `*ticket [description]` posts two buttons in Discord: `Priority` (15-minute deadline for system issues) and `Necessary` (3-hour deadline for problem issues). When clicked, the server saves the ticket, sends a Gmail alert to the admin, and runs a 1-second countdown on the Admin page that automatically flips overdue tickets to `Expired`.
 
 ![IT Ticket Priority Selection on Discord](./FE/asset/images/ticket.png)
 
-Automated Admin Email Alert:
-
 ![Gmail Ticket Notification](./FE/asset/images/email_recieve.png)
 
----
-
-## Database ERD 
+## Database Design
 
 ![Database ERD](./FE/asset/images/erd.svg)
 
-- problems (1 to N) test_cases: One coding problem has many test cases (test_cases.problem_id references problems.id).
-- problems (1 to N) submissions: One coding problem receives many code submissions (submissions.problem_id references problems.id).
-- tickets: Independent table storing IT support issues submitted from Discord with countdown deadlines (15 minutes for Priority, 3 hours for Necessary).
+- `problems` and `test_cases`: Each coding question has its own set of input and expected output test cases.
+- `problems` and `submissions`: Every submitted solution is stored with its final verdict, runtime, and any error output.
+- `tickets`: Standalone table tracking IT support requests, deadlines, and resolution status (`Open`, `In-Progress`, `Solved`, `Expired`).
 
----
+## All Bot Commands
 
-## Main Features
+- `*problems`: List all coding problems.
+- `*problem [id]`: View details for one problem (example: `*problem 1`).
+- `*submit [id] [code]`: Submit Python code for grading.
+- `*explain [submission_id]`: Ask AI to explain and fix a failed submission.
+- `*ticket [description]`: Send a support ticket with priority buttons.
 
-1. Docker Code Sandbox (app/workers/sandbox_worker.py)
-   - Runs user-submitted Python code inside an isolated python:3.12-alpine Docker container.
-   - Enforces a 256MB RAM limit, disables internet access (network_disabled=True), mounts files as read-only, and stops infinite loops using a 1.0s - 2.0s execution timeout (TLE).
+## Tech Stack & Hosting
 
-2. AI Error Helper (app/services/ai_service.py)
-   - Reads the Python error traceback to find the exact line number that crashed.
-   - Cuts AI code input by 80%–90% on 25–50 line submissions by extracting a 5-line code snippet (2 lines before, the error line, and 2 lines after) to send to the gemini-3.5-flash-lite model instead of sending the whole file.
-   - For Wrong Answer submissions, attaches the failed Test Case Input, Your Output, and Expected Output so the AI can explain the logic mistake.
-
-3. IT Support Tickets with Countdown & Email (app/api/endpoints/tickets.py)
-   - Users report issues from Discord using interactive buttons with 2 priority levels:
-     - Priority (System / API): 15-minute countdown timer.
-     - Necessary (Problem / Code): 3-hour countdown timer.
-   - The Admin web page updates the countdown every 1 second and automatically changes the ticket status from Open / In-Progress to Expired when time runs out.
-   - Automatically sends an email alert to the Admin via Gmail SMTP (port 465) when a new ticket is created.
-
-4. Database & API (app/models/, app/api/endpoints/)
-   - 4 MySQL tables: problems, test_cases, submissions, and tickets.
-   - 15 REST API endpoints built with FastAPI and SQLAlchemy.
-
----
-
-## Discord Bot Commands
-
-This bot was created to provide an easy way to code directly on Discord without needing a PC or Mac. Users can write code directly on Discord and get results anywhere. Below is the syntax for using this bot:
-
-- \*problems : Show all problems.
-- \*problem [id] : View problem details (e.g., \*problem 1).
-- \*submit [id] [code] : Submit your Python code for a problem.
-- \*explain [submission_id] : Ask AI to explain and fix your code error.
-- \*ticket [description] : Report a system or problem issue to the Admin.
-
----
-
-## Tech Stack
-
-- Backend: Python 3.12, FastAPI, SQLAlchemy, Pydantic
+- Backend: Python 3.12, FastAPI, SQLAlchemy
 - Database: MySQL
-- Code Runner: Docker (python:3.12-alpine)
-- Frontend & Bot: discord.py, HTML, Tailwind CSS, Alpine.js
-- External Services: Google Gemini API, Python smtplib (Gmail)
-
----
-
-## How to Run
-
-1. Install dependencies:
-   python3 -m venv venv
-   source venv/bin/activate
-   pip install -r requirements.txt
-
-2. Set up .env:
-   cp .env.example .env
-
-3. Download Docker image:
-   docker pull python:3.12-alpine
-
-4. Start FastAPI Server:
-   uvicorn main:app --reload
-   Admin page: http://127.0.0.1:8000/admin
-
-5. Start Discord Bot:
-   python bot.py
+- Code Sandbox: Docker (`python:3.12-alpine`)
+- Bot & Web UI: discord.py, HTML, Tailwind CSS, Alpine.js
+- Services: Gemini API, Gmail SMTP
+- Cloud Hosting: Running 24/7 on a Google Cloud Compute Engine Ubuntu VM with Docker, Nginx, and systemd
