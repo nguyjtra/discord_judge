@@ -55,4 +55,4 @@ Typing `*ticket [description]` posts two buttons in Discord: `Priority` (15-minu
 - Code Sandbox: Docker (`python:3.12-alpine`)
 - Bot & Web UI: discord.py, HTML, Tailwind CSS, Alpine.js
 - Services: Gemini API, Gmail SMTP
-- Cloud Hosting: Running 24/7 on a Google Cloud Compute Engine Ubuntu VM with Docker, Nginx, and systemd
+- Cloud Hosting: Running on a Google Cloud Compute Engine Ubuntu VM with Docker, Nginx, and systemd
