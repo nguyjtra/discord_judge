@@ -1,5 +1,5 @@
 # Sandbox & Support Ticketing System
-I built this project so anyone can practice and test Python right inside Discord, even from a phone. When you send code in chat, my server runs it safely inside an isolated Docker container and replies with the result. If your code fails, you can ask the built-in AI to explain what went wrong, or open an IT support ticket if you need help directly from an admin.
+I built this project so anyone can practice and test Python right inside Discord, even from a phone. When you send code in chat, server runs it safely inside an isolated Docker container and replies with the result. If your code fails, you can ask the built-in AI to explain what went wrong, or open an IT support ticket if you need help directly from an admin.
 ## Try It (Hosted on Google Cloud)
 
 - Discord Server: https://discord.gg/Q6NqMCkuqW
