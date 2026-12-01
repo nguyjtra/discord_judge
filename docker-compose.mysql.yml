@@ -1,0 +1,26 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: discord_judge_mysql
+    restart: unless-stopped
+    # Expose MySQL only on localhost so the internet cannot access the DB directly
+    ports:
+      - "127.0.0.1:3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_me_strong_password}
+      MYSQL_DATABASE: discord_judge_db
+    # Reduce MySQL memory usage to fit safely on a 1GB RAM VM
+    command:
+      - --innodb-buffer-pool-size=128M
+      - --performance-schema=OFF
+    mem_limit: 384m
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql_data:

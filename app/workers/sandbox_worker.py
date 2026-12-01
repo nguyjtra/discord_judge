@@ -3,7 +3,16 @@ import tempfile
 import os
 import time
 
-client = docker.from_env()
+_client = None
+
+
+def get_docker_client():
+    """Create and reuse the Docker client only when running code."""
+    global _client
+    if _client is None:
+        _client = docker.from_env()
+    return _client
+
 
 def run_python_code(source_code: str, input_data: str = "", time_limit: float = 2.0, memory_limit: str = "256m"):
     with tempfile.TemporaryDirectory() as temp_dir:
@@ -16,6 +25,7 @@ def run_python_code(source_code: str, input_data: str = "", time_limit: float = 
             input_file.write(input_data)
         
         try:
+            client = get_docker_client()
             start_time = time.time()
             
             container = client.containers.run(

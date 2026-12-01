@@ -7,7 +7,8 @@ import asyncio
 
 load_dotenv()
 TOKEN = os.getenv('DISCORD_BOT_TOKEN')
-API_URL = "http://127.0.0.1:8000/api"
+# Read API URL from .env so deployment works outside localhost
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000/api").rstrip("/")
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -68,19 +69,17 @@ async def on_ready():
 @bot.command()
 async def submit(ctx, problem_id: int, *, code: str):
     await ctx.send("Sending Code to FastAPI...")
-    
     clean_code = code.strip("`")
     if clean_code.startswith("python"):
         clean_code = clean_code[6:].strip()
-
     payload = {
         "user_discord_id": str(ctx.author.id), 
         "problem_id": problem_id,
         "source_code": clean_code,
         "language": "python"
     }
-    
     response = await asyncio.to_thread(requests.post, f"{API_URL}/submissions/", json=payload)
+    
     if response.status_code == 200:
         submission_id = response.json().get("id")
         await ctx.send(f"Success! The submission ID is: {submission_id}")
@@ -136,7 +135,6 @@ async def list_problems(ctx):
             if not problem_list:
                 await ctx.send("No problems found!")
                 return
-                
             msg = "**PROBLEM LIST:**\n"
             for p in problem_list:
                 difficulty = p.get('difficulty', 'Easy')
